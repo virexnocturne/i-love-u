@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>I Love You 💖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1a002b, #000);
+      overflow-x: hidden;
+      color: white;
+      padding: 16px;
+    }
+
+    .panel {
+      position: relative;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 32px 24px 40px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(255, 0, 150, 0.25);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); text-shadow: 0 0 0 pink; }
+      50% { transform: scale(1.06); text-shadow: 0 0 18px hotpink; }
+      100% { transform: scale(1); text-shadow: 0 0 0 pink; }
+    }
+
+    p {
+      opacity: 0.85;
+      margin-bottom: 30px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    button:active { transform: scale(0.92); }
+
+    .yes {
+      background: linear-gradient(135deg, #ff4ecd, #ff006a);
+      color: white;
+      box-shadow: 0 10px 30px rgba(255, 0, 120, 0.6);
+    }
+
+    .yes:hover { transform: scale(1.1); }
+
+    .no {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      position: relative;
+    }
+
+    .message {
+      margin-top: 24px;
+      font-size: 18px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s ease;
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      font-size: 20px;
+      animation: rise 4s linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-120vh) scale(1.4); opacity: 0; }
+    }
+
+    .hint {
+      font-size: 12px;
+      opacity: 0.6;
+      margin-top: 10px;
+    }
+
+    /* POEM SCREEN */
+    .poems {
+      display: none;
+      flex-direction: column;
+      gap: 24px;
+      animation: fadeIn 1.2s ease forwards;
+    }
+
+    .poem {
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 20px;
+      font-size: 16px;
+      line-height: 1.6;
+      box-shadow: 0 10px 30px rgba(255, 0, 150, 0.2);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 26px; }
+      button { font-size: 15px; padding: 10px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CONFESSION PANEL -->
+  <div class="panel" id="panel">
+    <h1>I Love You 💖</h1>
+    <p>Will you accept this confession?</p>
+
+    <div class="buttons">
+      <button class="yes">Yes</button>
+      <button class="no">No</button>
+    </div>
+
+    <div class="message" id="message"></div>
+    <div class="hint">🔊 Click anywhere to enable sound</div>
+  </div>
+
+  <!-- POEM PANEL -->
+  <div class="panel poems" id="poems">
+    <h1>For You 💌</h1>
+
+    <div class="poem">
+      I did not fall in love loudly.<br>
+      I arrived quietly,<br>
+      the way night enters a room,<br>
+      changing everything without asking.
+    </div>
+
+    <div class="poem">
+      You are not my habit.<br>
+      You are my pause.<br>
+      The moment where the world<br>
+      forgets how to rush.
+    </div>
+
+    <div class="poem">
+      If love had a language,<br>
+      it would speak in your presence,<br>
+      and rest when you smile.
+    </div>
+  </div>
+
+  <script>
+    // --- AUDIO SETUP ---
+    const bgMusic = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_7b0a3f4f9b.mp3');
+    bgMusic.loop = true;
+    bgMusic.volume = 0.35;
+
+    const yesSound = new Audio('https://cdn.pixabay.com/audio/2022/03/10/audio_c8b0a7d9c1.mp3');
+    yesSound.volume = 0.7;
+
+    const dodgeSound = new Audio('https://cdn.pixabay.com/audio/2022/02/23/audio_4c8d5e0d41.mp3');
+    dodgeSound.volume = 0.4;
+
+    let audioEnabled = false;
+
+    function enableAudio() {
+      if (!audioEnabled) {
+        bgMusic.play().catch(() => {});
+        audioEnabled = true;
+      }
+    }
+
+    document.body.addEventListener('click', enableAudio, { once: true });
+
+    const yesBtn = document.querySelector('.yes');
+    const noBtn = document.querySelector('.no');
+    const msg = document.getElementById('message');
+
+    yesBtn.addEventListener('click', () => {
+      yesSound.currentTime = 0;
+      yesSound.play().catch(() => {});
+
+      msg.textContent = 'You just made my world brighter ✨';
+      msg.classList.add('show');
+      spawnHearts(40);
+
+      setTimeout(() => {
+        document.getElementById('panel').style.display = 'none';
+        document.getElementById('poems').style.display = 'flex';
+      }, 1800);
+    });
+
+    noBtn.addEventListener('mouseenter', () => {
+      dodgeSound.currentTime = 0;
+      dodgeSound.play().catch(() => {});
+      const x = Math.random() * 200 - 100;
+      const y = Math.random() * 120 - 60;
+      noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    function spawnHearts(count) {
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = '💗';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = 3 + Math.random() * 3 + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 6000);
+      }
+    }
+  </script>
+</body>
+</html>
